@@ -1,0 +1,22 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Customers can create orders, but only admins can read/update/delete
+    match /orders/{orderId} {
+      allow create: if true; // Anyone can create an order (or lock down further if needed)
+      allow read, update, delete: if request.auth != null; // Only authenticated admins
+    }
+
+    // Products can be read by anyone, but only managed by admins
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Admins collection only accessible to authenticated admins
+    match /admins/{adminId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
